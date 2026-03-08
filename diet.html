@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a2e">
+<title>🔥 ダイエット攻略計画</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-dark:#0d0d1a;
+  --bg-mid:#1a1a2e;
+  --bg-card:#16213e;
+  --accent:#ff6b35;
+  --accent2:#f7c59f;
+  --blue:#0f3460;
+  --fire1:#ff4500;
+  --fire2:#ff8c00;
+  --fire3:#ffd700;
+  --success:#00c896;
+  --text:#f0f0f0;
+  --text-sub:#a0a0b0;
+  --border:rgba(255,107,53,0.2);
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{height:100%;}
+body{
+  font-family:'Noto Sans JP',-apple-system,sans-serif;
+  background:var(--bg-dark);
+  min-height:100%; min-height:-webkit-fill-available;
+  padding:calc(var(--sat) + 12px) calc(var(--sar) + 12px) calc(var(--sab) + 84px) calc(var(--sal) + 12px);
+  -webkit-font-smoothing:antialiased; overscroll-behavior:none;
+}
+.app{max-width:430px;margin:0 auto;}
+
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,#0d0d1a 0%,#1a1a2e 60%,#16213e 100%);
+  border-radius:20px 20px 0 0;
+  padding:18px 18px 0;
+  color:var(--text);
+  overflow:hidden;
+  position:relative;
+  border:1px solid var(--border);
+  border-bottom:none;
+}
+.header::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:200px;height:200px;
+  background:radial-gradient(circle,rgba(255,107,53,0.15) 0%,transparent 70%);
+  pointer-events:none;
+}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.app-title{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--fire2),var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.date-badge{background:rgba(255,107,53,.15);border:1px solid rgba(255,107,53,.3);padding:4px 10px;border-radius:20px;font-size:.72rem;font-weight:700;color:var(--accent2);}
+
+.body-stage{text-align:center;padding:8px 0 4px;position:relative;}
+.body-emoji{font-size:3.8rem;display:block;filter:drop-shadow(0 4px 16px rgba(255,107,53,.5));animation:burn 2.5s ease-in-out infinite;}
+@keyframes burn{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.05)}}
+.body-label{font-size:.88rem;margin-top:4px;color:var(--accent2);font-weight:700;}
+.fire-bar{display:flex;justify-content:center;gap:3px;margin:6px 0 4px;}
+.fire-pip{width:18px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);transition:background .4s;}
+.fire-pip.on{background:linear-gradient(90deg,var(--fire2),var(--fire3));}
+
+.stats-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0;}
+.stat-pill{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:8px;backdrop-filter:blur(6px);}
+.stat-pill .spi{font-size:1.25rem;}
+.stat-pill .spi-info{display:flex;flex-direction:column;}
+.stat-pill .spi-label{font-size:.62rem;color:var(--text-sub);}
+.stat-pill .spi-val{font-size:1.05rem;font-weight:900;color:var(--text);}
+
+/* PROGRESS */
+.prog-wrap{background:var(--bg-card);padding:10px 18px;border-left:1px solid var(--border);border-right:1px solid var(--border);}
+.prog-head{display:flex;justify-content:space-between;font-size:.72rem;color:var(--text-sub);margin-bottom:6px;}
+.prog-head strong{color:var(--accent);}
+.prog-bg{height:12px;background:rgba(255,255,255,.07);border-radius:8px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:8px;
+  background:linear-gradient(90deg,var(--fire1),var(--fire2),var(--fire3));
+  transition:width .9s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;}
+.prog-fill::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
+  animation:shimmer 1.8s infinite;}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+/* TABS */
+.tabs{display:flex;background:var(--bg-card);border-bottom:2px solid rgba(255,107,53,.2);
+  border-left:1px solid var(--border);border-right:1px solid var(--border);}
+.tab{flex:1;padding:10px 2px;text-align:center;cursor:pointer;font-size:.72rem;font-weight:700;
+  color:var(--text-sub);border-bottom:3px solid transparent;transition:all .2s;
+  font-family:'Noto Sans JP',sans-serif;min-height:52px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;touch-action:manipulation;-webkit-user-select:none;user-select:none;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);background:rgba(255,107,53,.05);}
+.tab-icon{font-size:1.1rem;}
+
+/* PANELS */
+.panel{background:var(--bg-card);display:none;border-radius:0 0 20px 20px;
+  border:1px solid var(--border);border-top:none;}
+.panel.active{display:block;}
+.panel-inner{padding:14px;}
+.panel-title{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:1.5px;
+  color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+
+/* SCHEDULE */
+.sched-table{width:100%;border-collapse:collapse;font-size:.83rem;}
+.sched-table th{background:rgba(255,107,53,.15);color:var(--accent2);padding:8px 10px;text-align:left;font-weight:700;border-bottom:1px solid var(--border);}
+.sched-table td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--text);}
+.sched-table tr:last-child td{border-bottom:none;}
+.sched-table tr.cur-row{background:linear-gradient(90deg,rgba(255,107,53,.15),rgba(255,107,53,.05));font-weight:800;}
+.sched-table tr.cur-row td:first-child{color:var(--accent);font-weight:900;}
+.sched-table tr.past-row td{color:rgba(255,255,255,.25);}
+.now-badge{display:inline-block;background:var(--accent);color:white;font-size:.62rem;font-weight:800;
+  padding:2px 5px;border-radius:5px;margin-left:5px;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.section-tag{display:inline-flex;align-items:center;gap:4px;
+  background:rgba(255,107,53,.12);border:1px solid rgba(255,107,53,.25);
+  border-radius:6px;padding:3px 8px;font-size:.68rem;font-weight:700;color:var(--accent2);
+  margin-bottom:4px;margin-top:8px;}
+
+/* TASKS */
+.task-section-label{font-size:.72rem;font-weight:700;color:var(--text-sub);
+  margin:10px 0 5px;display:flex;align-items:center;gap:5px;}
+.task-section-label::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08);}
+.task-list{display:flex;flex-direction:column;gap:6px;}
+.task-item{display:flex;align-items:center;padding:12px 13px;border-radius:12px;
+  border:1.5px solid rgba(255,255,255,.1);cursor:pointer;transition:all .18s;gap:11px;
+  user-select:none;min-height:54px;background:rgba(255,255,255,.03);}
+.task-item:active{transform:scale(.98);}
+.task-item.checked{border-color:var(--success);background:rgba(0,200,150,.08);}
+.task-item .ti{font-size:1.25rem;min-width:26px;}
+.task-item .tn{flex:1;font-size:.86rem;font-weight:700;color:var(--text);}
+.task-item .tn small{display:block;font-size:.68rem;font-weight:400;color:var(--text-sub);margin-top:1px;}
+.task-item .tp{font-size:.72rem;color:var(--fire3);font-weight:800;
+  background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.2);
+  padding:2px 7px;border-radius:9px;white-space:nowrap;}
+.task-item .tc{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:all .18s;flex-shrink:0;}
+.task-item.checked .tc{background:var(--success);border-color:var(--success);color:white;}
+
+.daily-footer{margin-top:12px;}
+.pts-preview{text-align:center;font-size:.82rem;color:var(--text-sub);margin-bottom:8px;}
+.pts-preview strong{color:var(--fire3);font-size:1rem;}
+.already-done{text-align:center;padding:14px;background:rgba(0,200,150,.1);
+  border:1px solid rgba(0,200,150,.2);border-radius:12px;
+  color:var(--success);font-weight:700;font-size:.88rem;margin-bottom:10px;}
+
+/* WEEKEND BADGE */
+.weekend-note{background:rgba(255,215,0,.07);border:1px solid rgba(255,215,0,.2);
+  border-radius:10px;padding:10px 12px;margin-bottom:10px;}
+.weekend-note-title{font-size:.72rem;font-weight:700;color:var(--fire3);margin-bottom:4px;}
+.weekend-note p{font-size:.75rem;color:var(--text-sub);line-height:1.6;}
+
+/* BUTTONS */
+.btn{width:100%;padding:15px;border:none;border-radius:12px;
+  font-family:'Noto Sans JP',sans-serif;font-size:.92rem;font-weight:700;
+  cursor:pointer;transition:transform .15s,box-shadow .15s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  -webkit-appearance:none;touch-action:manipulation;}
+.btn:active{transform:scale(.97);}
+.btn-fire{background:linear-gradient(135deg,var(--fire1),var(--fire2));color:white;
+  box-shadow:0 4px 20px rgba(255,107,53,.35);}
+.btn-dark{background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--border);}
+.btn-line{background:linear-gradient(135deg,#04a344,#06c755);color:white;box-shadow:0 4px 14px rgba(6,199,85,.3);}
+.btn-gray{background:rgba(255,255,255,.07);color:var(--text-sub);border:1px solid rgba(255,255,255,.1);}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;}
+.btn-row{display:flex;gap:8px;}
+.btn-row .btn{flex:1;}
+
+/* REFLECTION */
+.ref-section{margin-top:14px;border-top:1px solid rgba(255,255,255,.07);padding-top:12px;}
+.ref-title{font-size:.82rem;font-weight:700;color:var(--text-sub);margin-bottom:9px;}
+.mood-row{display:flex;gap:6px;margin-bottom:11px;justify-content:center;}
+.mood-btn{font-size:1.6rem;background:rgba(255,255,255,.05);border:2px solid transparent;
+  border-radius:12px;padding:6px 9px;cursor:pointer;transition:all .15s;line-height:1;
+  -webkit-appearance:none;touch-action:manipulation;}
+.mood-btn:active{transform:scale(.92);}
+.mood-btn.sel{border-color:var(--accent);background:rgba(255,107,53,.12);transform:scale(1.12);}
+.ref-prompts{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+.prompt-box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;}
+.prompt-lbl{font-size:.7rem;font-weight:700;color:var(--accent2);margin-bottom:3px;}
+.prompt-ta{width:100%;border:none;background:transparent;font-family:'Noto Sans JP',sans-serif;
+  font-size:16px;color:var(--text);resize:none;outline:none;min-height:38px;}
+.prompt-ta::placeholder{color:rgba(255,255,255,.25);}
+.ref-saved{display:inline-flex;align-items:center;gap:4px;
+  background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.2);
+  color:var(--success);font-size:.72rem;font-weight:700;
+  padding:3px 9px;border-radius:20px;margin-bottom:7px;}
+
+/* CHART */
+.chart-wrap{padding:10px 4px;}
+.no-data{text-align:center;padding:36px 16px;color:var(--text-sub);font-size:.88rem;line-height:1.6;}
+.chart-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:12px;}
+.sum-card{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;}
+.sum-card .sv{font-size:1.15rem;font-weight:800;color:var(--accent2);}
+.sum-card .sl{font-size:.62rem;color:var(--text-sub);margin-top:1px;}
+.progress-3m{margin-bottom:14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:12px;}
+.p3m-title{font-size:.75rem;font-weight:700;color:var(--text-sub);margin-bottom:8px;}
+.p3m-bar-bg{height:14px;background:rgba(255,255,255,.07);border-radius:8px;overflow:hidden;margin-bottom:6px;}
+.p3m-bar-fill{height:100%;border-radius:8px;
+  background:linear-gradient(90deg,var(--fire1),var(--fire2),var(--fire3));
+  transition:width .9s cubic-bezier(.4,0,.2,1);}
+.p3m-stats{display:flex;justify-content:space-between;font-size:.72rem;color:var(--text-sub);}
+.p3m-stats strong{color:var(--fire3);}
+
+/* REWARD */
+.lv-list{display:flex;flex-direction:column;gap:8px;}
+.lv-item{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:12px;
+  border:1.5px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);}
+.lv-item.unlocked{border-color:rgba(0,200,150,.4);background:rgba(0,200,150,.06);}
+.lv-item.cur{border-color:var(--fire2);background:rgba(255,140,0,.08);
+  box-shadow:0 2px 16px rgba(255,140,0,.2);}
+.lv-em{font-size:1.7rem;min-width:38px;text-align:center;}
+.lv-inf{flex:1;}
+.lv-name{font-weight:800;font-size:.88rem;color:var(--text);}
+.lv-req{font-size:.72rem;color:var(--text-sub);margin-top:2px;line-height:1.4;}
+.lv-badge{font-size:.68rem;font-weight:800;padding:3px 8px;border-radius:8px;}
+.b-done{background:var(--success);color:white;}
+.b-now{background:var(--fire2);color:#111;}
+.b-lock{background:rgba(255,255,255,.08);color:var(--text-sub);}
+
+/* PLAN TAB */
+.plan-card{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;}
+.plan-card-title{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1px;
+  color:var(--accent);margin-bottom:7px;display:flex;align-items:center;gap:6px;}
+.plan-card p{font-size:.8rem;color:var(--text-sub);line-height:1.65;}
+.plan-card ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:5px;margin-top:6px;}
+.plan-card li{font-size:.8rem;color:var(--text-sub);display:flex;align-items:flex-start;gap:6px;line-height:1.55;}
+.plan-card li::before{content:'▸';color:var(--accent);flex-shrink:0;margin-top:1px;}
+.point-table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:6px;}
+.point-table th{background:rgba(255,107,53,.12);color:var(--accent2);padding:6px 8px;text-align:left;font-size:.72rem;}
+.point-table td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--text);}
+.point-table td:last-child{color:var(--fire3);font-weight:800;text-align:right;}
+.point-table tr:last-child td{border-bottom:none;}
+.goal-banner{background:linear-gradient(135deg,rgba(255,69,0,.15),rgba(255,140,0,.1));
+  border:1px solid rgba(255,140,0,.3);border-radius:14px;padding:14px;margin-bottom:14px;text-align:center;}
+.goal-banner-num{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--fire2),var(--fire3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.goal-banner-sub{font-size:.75rem;color:var(--text-sub);margin-top:2px;}
+
+/* LINE MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .28s;padding-bottom:var(--sab);}
+.modal-bg.open{opacity:1;pointer-events:auto;}
+.modal-sheet{background:var(--bg-mid);border-radius:22px 22px 0 0;
+  width:100%;max-width:430px;padding:18px 18px calc(18px + var(--sab));
+  transform:translateY(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);
+  max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  border:1px solid var(--border);border-bottom:none;}
+.modal-bg.open .modal-sheet{transform:translateY(0);}
+.modal-handle{width:38px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin:0 auto 14px;}
+.modal-ttl{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1px;color:var(--accent);margin-bottom:3px;}
+.modal-sub{font-size:.75rem;color:var(--text-sub);margin-bottom:12px;}
+.report-box{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;
+  padding:13px;font-size:.82rem;line-height:1.75;white-space:pre-wrap;color:var(--text);
+  margin-bottom:14px;max-height:230px;overflow-y:auto;
+  font-family:'Noto Sans JP',sans-serif;-webkit-overflow-scrolling:touch;}
+.line-tip{display:flex;align-items:center;gap:7px;font-size:.75rem;color:var(--text-sub);
+  margin-bottom:12px;background:rgba(6,199,85,.08);
+  border:1px solid rgba(6,199,85,.2);border-radius:8px;padding:8px 11px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--sab) + 90px);left:50%;
+  transform:translateX(-50%) translateY(60px);
+  background:rgba(13,13,26,.95);color:var(--text);
+  padding:11px 22px;border-radius:28px;font-weight:700;font-size:.88rem;
+  box-shadow:0 4px 20px rgba(255,107,53,.3);
+  border:1px solid var(--border);
+  z-index:99999;white-space:nowrap;
+  transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .35s;
+  opacity:0;backdrop-filter:blur(8px);}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="app-title">🔥 DIET PROJECT</div>
+    <div class="date-badge" id="date-badge"></div>
+  </div>
+  <div class="body-stage">
+    <span class="body-emoji" id="body-emoji">🥚</span>
+    <div class="body-label" id="body-label">スタート地点</div>
+    <div class="fire-bar" id="fire-bar"></div>
+  </div>
+  <div class="stats-strip">
+    <div class="stat-pill"><span class="spi">🔥</span><div class="spi-info"><span class="spi-label">累計ポイント</span><span class="spi-val" id="total-pts">0 pt</span></div></div>
+    <div class="stat-pill"><span class="spi">⚡</span><div class="spi-info"><span class="spi-label">フェーズ</span><span class="spi-val" id="current-lv">Phase0</span></div></div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="prog-wrap">
+  <div class="prog-head"><span id="prog-label">360pt 達成まで</span><span><strong id="prog-pct">0%</strong></span></div>
+  <div class="prog-bg"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" ontouchend="showTab('mission',this);event.preventDefault()" onclick="showTab('mission',this)"><span class="tab-icon">📋</span>計画</div>
+  <div class="tab" ontouchend="showTab('daily',this);event.preventDefault()" onclick="showTab('daily',this)"><span class="tab-icon">✅</span>記録</div>
+  <div class="tab" ontouchend="showTab('stats',this);event.preventDefault()" onclick="showTab('stats',this)"><span class="tab-icon">📊</span>分析</div>
+  <div class="tab" ontouchend="showTab('reward',this);event.preventDefault()" onclick="showTab('reward',this)"><span class="tab-icon">🏅</span>報酬</div>
+</div>
+
+<!-- PLAN -->
+<div id="panel-mission" class="panel active">
+  <div class="panel-inner">
+    <div class="panel-title">📋 3ヶ月・360pt 攻略計画</div>
+
+    <div class="goal-banner">
+      <div class="goal-banner-num">－5kg</div>
+      <div class="goal-banner-sub">3ヶ月 × 120pt/月 ＝ 計 360pt 達成で目標体重！<br><span style="font-size:.7rem;opacity:.7;">1pt ＝ 約100kcal 消費・節制</span></div>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-card-title">🌅 朝：代謝の着火</div>
+      <ul>
+        <li><strong>30分インターバル・ウォーキング</strong>「3分早歩き＋2分ゆっくり」でくり返し、ラスト30秒は全力足踏みorスライドステップで心拍を爆上げ！</li>
+        <li><strong>ハイプロテイン朝食</strong>いつものパンに「卵1個」または「プロテイン1杯」を必ずプラス。</li>
+      </ul>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-card-title">💼 日中：座りながら燃焼</div>
+      <ul>
+        <li><strong>リマインダー・ドローイン</strong>1時間に1回、メール送信のたびにお腹を限界まで凹ませて30秒キープ。背筋を伸ばし坐骨に均等に体重を乗せる。</li>
+      </ul>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-card-title">🌙 夜：吸収のブロック</div>
+      <ul>
+        <li><strong>ベジタブル・ファースト</strong>夕食はコップ1杯の水から、次に野菜・きのこ・海藻類を先に食べる。</li>
+        <li><strong>「魔の時間帯」管理</strong>平日は禁酒。おやつは小皿に分けた分だけ。スマホながら食いを卒業！</li>
+      </ul>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-card-title">🎯 ポイント配分（1日最大6pt）</div>
+      <table class="point-table">
+        <thead><tr><th>アクション</th><th>内容</th><th>pt</th></tr></thead>
+        <tbody>
+          <tr><td>🏃 朝の運動</td><td>30分完遂＋ラスト30秒バースト</td><td>2pt</td></tr>
+          <tr><td>🥚 朝のタンパク質</td><td>パン＋卵/プロテイン完了</td><td>1pt</td></tr>
+          <tr><td>💪 ドローイン</td><td>日中3回以上意識して実施</td><td>1pt</td></tr>
+          <tr><td>🚫 夜の節制（平日）</td><td>禁酒＋おやつ小皿化成功</td><td>2pt</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="plan-card" style="border-color:rgba(255,215,0,.2);background:rgba(255,215,0,.04);">
+      <div class="plan-card-title" style="color:var(--fire3);">🍺 週末の特別ルール</div>
+      <ul>
+        <li>ビールを飲む場合は横に「同量の水」を置き、交互に飲む。</li>
+        <li>週末に飲酒・外食する場合は、朝の運動と日中ドローインでしっかり稼いで360ptの進捗を止めない！</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- DAILY -->
+<div id="panel-daily" class="panel">
+  <div class="panel-inner">
+    <div class="panel-title">✅ 今日の達成チェック</div>
+    <div id="already-msg" class="already-done" style="display:none">🔥 今日はもう記録済み！明日もファイト！</div>
+    <div id="weekend-note" class="weekend-note" style="display:none">
+      <div class="weekend-note-title">🎉 週末モード</div>
+      <p>今日は週末！朝の運動とドローインをしっかり稼いで、夜を楽しもう。飲む時は水を交互に！</p>
+    </div>
+    <div class="task-list" id="task-list">
+      <div class="task-section-label">🌅 朝のミッション</div>
+      <div class="task-item" data-pts="2" onclick="toggleTask(this)">
+        <span class="ti">🏃</span>
+        <span class="tn">朝の運動完了<small>30分インターバル＋ラスト30秒バースト</small></span>
+        <span class="tp">+2pt</span>
+        <div class="tc">✓</div>
+      </div>
+      <div class="task-item" data-pts="1" onclick="toggleTask(this)">
+        <span class="ti">🥚</span>
+        <span class="tn">ハイプロテイン朝食<small>パン＋卵1個orプロテイン1杯</small></span>
+        <span class="tp">+1pt</span>
+        <div class="tc">✓</div>
+      </div>
+      <div class="task-section-label">💼 日中のミッション</div>
+      <div class="task-item" data-pts="1" onclick="toggleTask(this)">
+        <span class="ti">💪</span>
+        <span class="tn">ドローイン実施<small>3回以上お腹を凹ませて30秒キープ</small></span>
+        <span class="tp">+1pt</span>
+        <div class="tc">✓</div>
+      </div>
+      <div class="task-section-label">🌙 夜のミッション</div>
+      <div class="task-item" data-pts="1" onclick="toggleTask(this)">
+        <span class="ti">🥗</span>
+        <span class="tn">ベジファースト実施<small>野菜・きのこ・海藻を先に食べた</small></span>
+        <span class="tp">+1pt</span>
+        <div class="tc">✓</div>
+      </div>
+      <div class="task-item" data-pts="2" id="task-abstain" onclick="toggleTask(this)">
+        <span class="ti">🚫</span>
+        <span class="tn">夜の節制成功<small id="abstain-sub">禁酒＋おやつ小皿化（平日）</small></span>
+        <span class="tp" id="abstain-pt">+2pt</span>
+        <div class="tc">✓</div>
+      </div>
+    </div>
+    <div class="daily-footer">
+      <div class="pts-preview">今日のポイント：<strong id="today-pts">0</strong> pt</div>
+      <button class="btn btn-fire" id="submit-btn" onclick="saveProgress()">🔥 今日の記録を保存！</button>
+    </div>
+
+    <!-- REFLECTION -->
+    <div class="ref-section">
+      <div class="ref-title">📝 今日の振り返り</div>
+      <div id="ref-saved" style="display:none"><span class="ref-saved">✅ 保存済み</span></div>
+      <div class="mood-row">
+        <button class="mood-btn" onclick="pickMood('🔥',this)">🔥</button>
+        <button class="mood-btn" onclick="pickMood('😤',this)">😤</button>
+        <button class="mood-btn" onclick="pickMood('😊',this)">😊</button>
+        <button class="mood-btn" onclick="pickMood('😐',this)">😐</button>
+        <button class="mood-btn" onclick="pickMood('😓',this)">😓</button>
+      </div>
+      <div class="ref-prompts">
+        <div class="prompt-box">
+          <div class="prompt-lbl">💥 今日いちばん燃えたこと</div>
+          <textarea class="prompt-ta" id="ref-best" placeholder="例：ウォーキングで汗びっしょりになった！" rows="2"></textarea>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-lbl">🎯 むずかしかったこと・明日の作戦</div>
+          <textarea class="prompt-ta" id="ref-next" placeholder="例：夜のおやつをやめるのがきつかった" rows="2"></textarea>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-lbl">💬 自由メモ（体重・体調など）</div>
+          <textarea class="prompt-ta" id="ref-free" placeholder="例：朝の体重 75.2kg" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-dark" style="flex:1.1" onclick="saveReflection()">💾 振り返り保存</button>
+        <button class="btn btn-line" onclick="openLineModal()">
+          <svg width="17" height="17" viewBox="0 0 48 48" fill="white"><path d="M24 4C12.95 4 4 11.84 4 21.5c0 5.73 3.2 10.8 8.14 14.1-.35 1.3-1.28 4.72-1.47 5.45-.23.9.33.89.7.65.28-.18 4.5-3.05 6.33-4.3.99.14 2.01.21 3.05.21C32.95 37.61 44 29.77 44 21.5 44 11.84 35.05 4 24 4z"/></svg>
+          LINEで報告
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div id="panel-stats" class="panel">
+  <div class="panel-inner">
+    <div class="panel-title">📊 燃焼の記録</div>
+    <div id="stats-content"></div>
+  </div>
+</div>
+
+<!-- REWARD -->
+<div id="panel-reward" class="panel">
+  <div class="panel-inner">
+    <div class="panel-title">🏅 フェーズと報酬</div>
+    <div class="lv-list" id="lv-list"></div>
+  </div>
+</div>
+
+</div><!-- /.app -->
+
+<!-- LINE MODAL -->
+<div class="modal-bg" id="line-modal" onclick="onBgClick(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-ttl">📋 今日の報告をLINEで送ろう！</div>
+    <div class="modal-sub">ボタンを押すとコピー＆LINEが開くよ</div>
+    <div class="line-tip">
+      <svg width="20" height="20" viewBox="0 0 48 48" fill="#06c755"><path d="M24 4C12.95 4 4 11.84 4 21.5c0 5.73 3.2 10.8 8.14 14.1-.35 1.3-1.28 4.72-1.47 5.45-.23.9.33.89.7.65.28-.18 4.5-3.05 6.33-4.3.99.14 2.01.21 3.05.21C32.95 37.61 44 29.77 44 21.5 44 11.84 35.05 4 24 4z"/></svg>
+      コピーされた文をLINEのトークに貼り付けて送ってね！
+    </div>
+    <div class="report-box" id="report-box"></div>
+    <div class="btn-row">
+      <button class="btn btn-gray" onclick="closeLineModal()" style="flex:.7">閉じる</button>
+      <button class="btn btn-line" onclick="copyAndLine()">
+        <svg width="16" height="16" viewBox="0 0 48 48" fill="white"><path d="M24 4C12.95 4 4 11.84 4 21.5c0 5.73 3.2 10.8 8.14 14.1-.35 1.3-1.28 4.72-1.47 5.45-.23.9.33.89.7.65.28-.18 4.5-3.05 6.33-4.3.99.14 2.01.21 3.05.21C32.95 37.61 44 29.77 44 21.5 44 11.84 35.05 4 24 4z"/></svg>
+        コピー＆LINEを開く
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LEVELS=[
+  {lv:0, pt:0,   label:'スタート地点',    emoji:'🥚',       desc:'まずは習慣化から！1日4ptを積み上げよう。'},
+  {lv:1, pt:30,  label:'着火フェーズ',    emoji:'🔥',       desc:'代謝に火がついてきた！体が変わり始めるサイン。'},
+  {lv:2, pt:90,  label:'燃焼フェーズ',    emoji:'💪',       desc:'1ヶ月クリア！体重計が動き始めるはず。'},
+  {lv:3, pt:150, label:'加速フェーズ',    emoji:'⚡',       desc:'折り返し！習慣が定着、代謝が上がった証拠。'},
+  {lv:4, pt:240, label:'変身フェーズ',    emoji:'🏃',       desc:'あともう少し！体型の変化が目に見えてくる。'},
+  {lv:5, pt:300, label:'完全燃焼',        emoji:'🏆',       desc:'残り僅か！ゴールが見えてきた。'},
+  {lv:6, pt:360, label:'🎯 −5kg 達成！', emoji:'✨👑✨',    desc:'3ヶ月の努力が報われた。新しい自分、おめでとう！'},
+];
+
+const TASKS=[
+  {icon:'🏃', name:'朝の運動完了',        sub:'30分インターバル＋ラスト30秒バースト', pts:2},
+  {icon:'🥚', name:'ハイプロテイン朝食',  sub:'パン＋卵1個orプロテイン1杯',           pts:1},
+  {icon:'💪', name:'ドローイン実施',      sub:'3回以上お腹を凹ませて30秒キープ',      pts:1},
+  {icon:'🥗', name:'ベジファースト実施',  sub:'野菜・きのこ・海藻を先に食べた',       pts:1},
+  {icon:'🚫', name:'夜の節制成功',        sub:'禁酒＋おやつ小皿化（平日）',           pts:2},
+];
+
+function gs(){try{return JSON.parse(localStorage.getItem('diet_v1')||'{}');}catch{return{};}}
+function ss(d){localStorage.setItem('diet_v1',JSON.stringify(d));}
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function isWeekend(){const d=new Date().getDay();return d===0||d===6;}
+
+let store=gs();
+if(!store.totalPts)store.totalPts=0;
+if(!store.history)store.history={};
+let mood='';
+
+let toastTmr;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTmr);toastTmr=setTimeout(()=>el.classList.remove('show'),2800);
+}
+function fmtDate(){
+  const d=new Date();
+  return `${d.getMonth()+1}月${d.getDate()}日(${['日','月','火','水','木','金','土'][d.getDay()]})`;
+}
+
+function updateDisplay(){
+  const pts=store.totalPts;
+  document.getElementById('total-pts').textContent=pts+' pt';
+  document.getElementById('date-badge').textContent=fmtDate();
+  let lv=LEVELS[0];
+  for(const l of LEVELS){if(pts>=l.pt)lv=l;}
+  document.getElementById('current-lv').textContent='Phase'+lv.lv;
+  document.getElementById('body-emoji').textContent=lv.emoji;
+  document.getElementById('body-label').textContent=lv.label;
+  // fire pips (6 total)
+  const bar=document.getElementById('fire-bar');
+  bar.innerHTML='';
+  for(let i=0;i<6;i++){
+    const pip=document.createElement('div');
+    pip.className='fire-pip'+(i<lv.lv?' on':'');
+    bar.appendChild(pip);
+  }
+  const pct=Math.round(pts/360*100);
+  document.getElementById('prog-fill').style.width=Math.min(pct,100)+'%';
+  document.getElementById('prog-pct').textContent=Math.min(pct,100)+'%';
+  document.getElementById('prog-label').textContent=`目標360ptまで　${pts}/360pt`;
+}
+
+function showTab(name,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  el.classList.add('active');
+  if(name==='stats')renderStats();
+  if(name==='reward')renderReward();
+  if(name==='daily'){renderDaily();loadReflection();}
+}
+
+function renderDaily(){
+  const key=todayKey(),done=store.history[key];
+  const msg=document.getElementById('already-msg');
+  const list=document.getElementById('task-list');
+  const btn=document.getElementById('submit-btn');
+  const weekend=document.getElementById('weekend-note');
+  // Weekend notice
+  weekend.style.display=isWeekend()?'block':'none';
+  // Last task label update for weekend
+  const abstainSub=document.getElementById('abstain-sub');
+  const abstainPt=document.getElementById('abstain-pt');
+  if(isWeekend()){
+    abstainSub.textContent='水交互飲み＋外食でも小皿化（週末）';
+    abstainPt.textContent='+1pt';
+    document.getElementById('task-abstain').dataset.pts='1';
+  } else {
+    abstainSub.textContent='禁酒＋おやつ小皿化（平日）';
+    abstainPt.textContent='+2pt';
+    document.getElementById('task-abstain').dataset.pts='2';
+  }
+  if(done){
+    msg.style.display='block';
+    list.style.opacity='.4';list.style.pointerEvents='none';
+    btn.disabled=true;btn.textContent='✅ 本日の記録済み';
+    document.getElementById('today-pts').textContent=done.pts;
+  }else{
+    msg.style.display='none';
+    list.style.opacity='1';list.style.pointerEvents='auto';
+    btn.disabled=false;btn.textContent='🔥 今日の記録を保存！';
+    calcPts();
+  }
+}
+function toggleTask(el){
+  if(store.history[todayKey()])return;
+  el.classList.toggle('checked');calcPts();
+}
+function calcPts(){
+  let n=0;
+  document.querySelectorAll('#task-list .task-item.checked').forEach(el=>{
+    n+=parseInt(el.dataset.pts||1,10);
+  });
+  document.getElementById('today-pts').textContent=n;
+}
+function saveProgress(){
+  const key=todayKey();
+  if(store.history[key])return toast('今日はもう記録済みだよ！');
+  const items=[...document.querySelectorAll('#task-list .task-item')];
+  const checked=items.map(el=>el.classList.contains('checked'));
+  const pts=items.reduce((s,el)=>s+(el.classList.contains('checked')?parseInt(el.dataset.pts||1,10):0),0);
+  if(!pts)return toast('ミッションを1つ以上チェックしてね！');
+  store.totalPts+=pts;store.history[key]={tasks:checked,pts};
+  ss(store);updateDisplay();renderDaily();
+  toast(`🔥 +${pts}pt 獲得！ 合計 ${store.totalPts}pt`);
+}
+
+function pickMood(emoji,btn){
+  mood=emoji;
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function saveReflection(){
+  const key=todayKey();
+  const best=document.getElementById('ref-best').value.trim();
+  const next=document.getElementById('ref-next').value.trim();
+  const free=document.getElementById('ref-free').value.trim();
+  if(!mood&&!best&&!next&&!free)return toast('何か1つ書いてみよう！');
+  if(!store.history[key])store.history[key]={tasks:[],pts:0};
+  store.history[key].reflection={mood,best,next,free};
+  ss(store);
+  document.getElementById('ref-saved').style.display='block';
+  toast('振り返りを保存したよ！📝');
+}
+function loadReflection(){
+  const ref=store.history[todayKey()]?.reflection;
+  document.getElementById('ref-saved').style.display=ref?'block':'none';
+  document.getElementById('ref-best').value=ref?.best||'';
+  document.getElementById('ref-next').value=ref?.next||'';
+  document.getElementById('ref-free').value=ref?.free||'';
+  mood=ref?.mood||'';
+  document.querySelectorAll('.mood-btn').forEach(b=>{b.classList.toggle('sel',b.textContent===mood);});
+}
+
+function buildReport(){
+  const key=todayKey(),d=new Date();
+  const dateStr=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日(${['日','月','火','水','木','金','土'][d.getDay()]})`;
+  const day=store.history[key]||{tasks:[],pts:0};
+  const ref=day.reflection||{};
+  let lv=LEVELS[0];
+  for(const l of LEVELS){if(store.totalPts>=l.pt)lv=l;}
+  const taskLines=TASKS.map((t,i)=>`${day.tasks[i]?'✅':'❌'} ${t.icon} ${t.name}`).join('\n');
+  const refLines=[
+    ref.mood?`今日の気分：${ref.mood}`:'',
+    ref.best?`💥 がんばったこと\n　${ref.best}`:'',
+    ref.next?`🎯 むずかしかったこと・明日の作戦\n　${ref.next}`:'',
+    ref.free?`💬 メモ：${ref.free}`:'',
+  ].filter(Boolean).join('\n\n');
+  const pct=Math.round(store.totalPts/360*100);
+  return `🔥【ダイエット攻略 日報】
+${dateStr}
+
+━━ 今日の達成 ━━
+${taskLines}
+
+獲得 ${day.pts} pt
+累計 ${store.totalPts} / 360 pt（${pct}%）
+フェーズ：${lv.emoji} Phase${lv.lv}「${lv.label}」
+
+━━ 振り返り ━━
+${refLines||'（まだ書いてないよ）'}
+
+🔥 ダイエット攻略計画 より`;
+}
+
+function openLineModal(){
+  document.getElementById('report-box').textContent=buildReport();
+  document.getElementById('line-modal').classList.add('open');
+}
+function closeLineModal(){document.getElementById('line-modal').classList.remove('open');}
+function onBgClick(e){if(e.target===document.getElementById('line-modal'))closeLineModal();}
+async function copyAndLine(){
+  const text=buildReport();
+  try{await navigator.clipboard.writeText(text);}
+  catch{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0;top:0;left:0;';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    document.execCommand('copy');document.body.removeChild(ta);
+  }
+  toast('コピーしました！LINEを開くよ 💚');
+  setTimeout(()=>{
+    closeLineModal();
+    window.location.href='line://';
+    setTimeout(()=>{
+      const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+      if(isIOS){window.location.href='https://apps.apple.com/jp/app/line/id443904275';}
+      else{window.open('https://line.me/ja/','_blank');}
+    },1800);
+  },600);
+}
+
+let chartInst=null,chartInst2=null;
+function renderStats(){
+  const container=document.getElementById('stats-content');
+  const keys=Object.keys(store.history).sort().slice(-14);
+  if(!keys.length){
+    container.innerHTML='<div class="no-data">📊 まだデータがないよ。<br>毎日記録して分析しよう！</div>';
+    return;
+  }
+  const totalDays=keys.length;
+  const earned=keys.reduce((s,k)=>s+(store.history[k].pts||0),0);
+  const maxPts=Math.max(...keys.map(k=>store.history[k].pts||0));
+  const pct3m=Math.round(store.totalPts/360*100);
+  const estDays=store.totalPts>0?Math.round(90*store.totalPts/360):'-';
+  container.innerHTML=`
+    <div class="progress-3m">
+      <div class="p3m-title">🎯 3ヶ月目標への進捗</div>
+      <div class="p3m-bar-bg"><div class="p3m-bar-fill" style="width:${Math.min(pct3m,100)}%"></div></div>
+      <div class="p3m-stats"><span>累計 <strong>${store.totalPts}pt</strong> / 360pt</span><span><strong>${pct3m}%</strong> 完了</span></div>
+    </div>
+    <div class="chart-summary">
+      <div class="sum-card"><div class="sv">${totalDays}</div><div class="sl">記録日数</div></div>
+      <div class="sum-card"><div class="sv">${(earned/totalDays).toFixed(1)}</div><div class="sl">平均pt/日</div></div>
+      <div class="sum-card"><div class="sv">${maxPts}</div><div class="sl">最高pt</div></div>
+    </div>
+    <div class="chart-wrap"><canvas id="pts-chart"></canvas></div>
+    <div class="chart-wrap" style="margin-top:8px"><canvas id="task-chart"></canvas></div>`;
+  const labels=keys.map(k=>{const[,m,d]=k.split('-');return `${+m}/${+d}`;});
+  const ptsData=keys.map(k=>store.history[k].pts||0);
+  if(chartInst)chartInst.destroy();
+  Chart.defaults.color='rgba(160,160,176,0.9)';
+  Chart.defaults.borderColor='rgba(255,255,255,0.06)';
+  chartInst=new Chart(document.getElementById('pts-chart'),{
+    type:'bar',
+    data:{labels,datasets:[{label:'獲得pt',data:ptsData,
+      backgroundColor:ptsData.map(p=>p===maxPts?'#ff8c00':p>=4?'#ff6b35':'#f7c59f'),
+      borderRadius:6}]},
+    options:{responsive:true,plugins:{legend:{display:false},
+      title:{display:true,text:'日別獲得ポイント',color:'rgba(160,160,176,.9)',font:{size:12}}},
+      scales:{y:{beginAtZero:true,max:7,ticks:{stepSize:1,color:'rgba(160,160,176,.7)'},
+        grid:{color:'rgba(255,255,255,.05)'}},
+        x:{ticks:{color:'rgba(160,160,176,.7)'},grid:{color:'rgba(255,255,255,.05)'}}}}
+  });
+  const taskNames=TASKS.map(t=>t.icon+t.name.slice(0,5));
+  const taskCounts=TASKS.map((_,i)=>keys.filter(k=>store.history[k].tasks&&store.history[k].tasks[i]).length);
+  const taskRates=taskCounts.map(c=>Math.round(c/totalDays*100));
+  if(chartInst2)chartInst2.destroy();
+  chartInst2=new Chart(document.getElementById('task-chart'),{
+    type:'bar',
+    data:{labels:taskNames,datasets:[{label:'達成率%',data:taskRates,
+      backgroundColor:taskRates.map(r=>r>=80?'#00c896':r>=50?'#ff8c00':'#ff4500'),
+      borderRadius:6}]},
+    options:{indexAxis:'y',responsive:true,
+      plugins:{legend:{display:false},title:{display:true,text:'ミッション別達成率',color:'rgba(160,160,176,.9)',font:{size:12}}},
+      scales:{x:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%',color:'rgba(160,160,176,.7)'},
+        grid:{color:'rgba(255,255,255,.05)'}},
+        y:{ticks:{color:'rgba(160,160,176,.7)'},grid:{color:'rgba(255,255,255,.05)'}}}}
+  });
+}
+
+function renderReward(){
+  const pts=store.totalPts;
+  let curLv=0;
+  for(const l of LEVELS){if(pts>=l.pt)curLv=l.lv;}
+  document.getElementById('lv-list').innerHTML=LEVELS.slice(1).map(l=>{
+    const unlocked=pts>=l.pt,isCur=l.lv===curLv;
+    const cls=isCur?'lv-item cur':unlocked?'lv-item unlocked':'lv-item';
+    const badge=isCur?`<span class="lv-badge b-now">いま！</span>`:
+      unlocked?`<span class="lv-badge b-done">達成✓</span>`:
+      `<span class="lv-badge b-lock">${l.pt}pt〜</span>`;
+    return `<div class="${cls}">
+      <span class="lv-em">${l.emoji}</span>
+      <div class="lv-inf">
+        <div class="lv-name">Phase${l.lv} — ${l.label}</div>
+        <div class="lv-req">${l.desc}</div>
+      </div>${badge}</div>`;
+  }).join('');
+}
+
+// Init
+updateDisplay();
+renderDaily();
+loadReflection();
+document.querySelectorAll('button, .task-item, .mood-btn').forEach(el=>{
+  el.addEventListener('touchstart',function(){},{passive:true});
+});
+</script>
+</body>
+</html>
